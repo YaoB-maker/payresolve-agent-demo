@@ -1,0 +1,17 @@
+{
+  "retrieval_backend": "pgvector",
+  "backend_info": {
+    "requested": "auto",
+    "active": "pgvector",
+    "fallback_reason": null,
+    "kb_version": "kb-2026.12-v1",
+    "embedding_dimensions": 128,
+    "index": {
+      "table": "policy_retrieval_chunks",
+      "chunk_count": 17,
+      "synced": true,
+      "content_hash": "8979d211230493f7796ca39e4476834737cb2f2f104ad10bf04ee567ed60a577"
+    }
+  },
+  "policy_count": 9
+}

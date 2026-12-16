@@ -1,0 +1,18 @@
+{
+  "status": "ok",
+  "ok": true,
+  "version": "1.0.0",
+  "demo_model": "script",
+  "model": "Demo Script",
+  "mode": "local",
+  "data": "SYNTHETIC",
+  "payment_mode": "Local Simulator",
+  "external_payment_verified": false,
+  "cloud_deployment": "not_verified",
+  "checks": {
+    "database": "ok",
+    "ledger": "balanced",
+    "ledger_balanced": true,
+    "seeded": true
+  }
+}

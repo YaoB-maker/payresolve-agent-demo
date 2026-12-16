@@ -1,0 +1,197 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payresolve-postgres
+  namespace: payresolve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payresolve-postgres
+  template:
+    metadata:
+      labels:
+        app: payresolve-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: payresolve-postgres:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: payresolve
+            - name: POSTGRES_USER
+              value: payresolve
+            - name: POSTGRES_PASSWORD
+              value: payresolve
+          resources:
+            requests: { cpu: "100m", memory: "256Mi" }
+            limits: { cpu: "500m", memory: "768Mi" }
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "payresolve"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: payresolve-postgres-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: payresolve-postgres-data
+  namespace: payresolve
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payresolve-postgres
+  namespace: payresolve
+spec:
+  selector:
+    app: payresolve-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payresolve-redis
+  namespace: payresolve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payresolve-redis
+  template:
+    metadata:
+      labels:
+        app: payresolve-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6379
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits: { cpu: "250m", memory: "256Mi" }
+      volumes:
+        - name: redis-data
+          persistentVolumeClaim:
+            claimName: payresolve-redis-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: payresolve-redis-data
+  namespace: payresolve
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payresolve-redis
+  namespace: payresolve
+spec:
+  selector:
+    app: payresolve-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payresolve-minio
+  namespace: payresolve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payresolve-minio
+  template:
+    metadata:
+      labels:
+        app: payresolve-minio
+    spec:
+      containers:
+        - name: minio
+          image: minio/minio:latest
+          imagePullPolicy: IfNotPresent
+          args: ["server", "/data", "--console-address", ":9001"]
+          ports:
+            - containerPort: 9000
+            - containerPort: 9001
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef: { name: payresolve-secrets, key: OBJECT_STORE_ACCESS_KEY }
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: payresolve-secrets, key: OBJECT_STORE_SECRET_KEY }
+          readinessProbe:
+            httpGet: { path: /minio/health/live, port: 9000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: object-data
+              mountPath: /data
+      volumes:
+        - name: object-data
+          persistentVolumeClaim:
+            claimName: payresolve-object-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: payresolve-object-data
+  namespace: payresolve
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payresolve-minio
+  namespace: payresolve
+spec:
+  selector:
+    app: payresolve-minio
+  ports:
+    - name: s3
+      port: 9000
+      targetPort: 9000
+    - name: console
+      port: 9001
+      targetPort: 9001

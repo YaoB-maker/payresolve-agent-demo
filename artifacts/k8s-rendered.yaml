@@ -1,0 +1,598 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  labels:
+    app.kubernetes.io/part-of: payresolve
+  name: payresolve
+---
+apiVersion: v1
+data:
+  AGENT_STATE_FILE: /app/data/agent/agent_state.json
+  AGNES_BASE_URL: https://api.agnes-ai.cn/v1
+  AGNES_MODEL: agnes-3.0-flash
+  ALLOW_REAL_EXTERNAL_SERVICES: "false"
+  APP_ENV: local-k8s
+  APP_HOST: 0.0.0.0
+  APP_PORT: "8000"
+  BACKUP_DIR: /app/data/backups
+  DATABASE_URL: postgresql+psycopg://payresolve:payresolve@payresolve-postgres:5432/payresolve
+  DEMO_MODEL: script
+  OBJECT_STORE_BUCKET: payresolve
+  OBJECT_STORE_ENDPOINT: http://payresolve-minio:9000
+  PAYMENT_MODE: local_simulator
+  QUEUE_MODE: database
+  RAG_EMBEDDING_MODE: hash
+  RAG_VECTOR_BACKEND: auto
+  REDIS_URL: redis://payresolve-redis:6379/0
+kind: ConfigMap
+metadata:
+  name: payresolve-config
+  namespace: payresolve
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payresolve-api
+  namespace: payresolve
+spec:
+  ports:
+  - name: http
+    port: 8000
+    targetPort: http
+  selector:
+    app: payresolve-api
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payresolve-minio
+  namespace: payresolve
+spec:
+  ports:
+  - name: s3
+    port: 9000
+    targetPort: 9000
+  - name: console
+    port: 9001
+    targetPort: 9001
+  selector:
+    app: payresolve-minio
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payresolve-postgres
+  namespace: payresolve
+spec:
+  ports:
+  - name: postgres
+    port: 5432
+    targetPort: 5432
+  selector:
+    app: payresolve-postgres
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payresolve-redis
+  namespace: payresolve
+spec:
+  ports:
+  - name: redis
+    port: 6379
+    targetPort: 6379
+  selector:
+    app: payresolve-redis
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payresolve-web
+  namespace: payresolve
+spec:
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+  selector:
+    app: payresolve-web
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: payresolve-backend-data
+  namespace: payresolve
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: payresolve-object-data
+  namespace: payresolve
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: payresolve-postgres-data
+  namespace: payresolve
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: payresolve-redis-data
+  namespace: payresolve
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: payresolve-api
+    app.kubernetes.io/version: v1.0.0
+  name: payresolve-api
+  namespace: payresolve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payresolve-api
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: payresolve-api
+        version: v1
+    spec:
+      containers:
+      - envFrom:
+        - configMapRef:
+            name: payresolve-config
+        - secretRef:
+            name: payresolve-secrets
+        image: payresolve-api:local
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          timeoutSeconds: 3
+        name: api
+        ports:
+        - containerPort: 8000
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: 750m
+            memory: 768Mi
+          requests:
+            cpu: 100m
+            memory: 192Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+        volumeMounts:
+        - mountPath: /app/data
+          name: backend-data
+      securityContext:
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+      volumes:
+      - name: backend-data
+        persistentVolumeClaim:
+          claimName: payresolve-backend-data
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payresolve-minio
+  namespace: payresolve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payresolve-minio
+  template:
+    metadata:
+      labels:
+        app: payresolve-minio
+    spec:
+      containers:
+      - args:
+        - server
+        - /data
+        - --console-address
+        - :9001
+        env:
+        - name: MINIO_ROOT_USER
+          valueFrom:
+            secretKeyRef:
+              key: OBJECT_STORE_ACCESS_KEY
+              name: payresolve-secrets
+        - name: MINIO_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: OBJECT_STORE_SECRET_KEY
+              name: payresolve-secrets
+        image: minio/minio:latest
+        imagePullPolicy: IfNotPresent
+        name: minio
+        ports:
+        - containerPort: 9000
+        - containerPort: 9001
+        readinessProbe:
+          httpGet:
+            path: /minio/health/live
+            port: 9000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        volumeMounts:
+        - mountPath: /data
+          name: object-data
+      volumes:
+      - name: object-data
+        persistentVolumeClaim:
+          claimName: payresolve-object-data
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payresolve-postgres
+  namespace: payresolve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payresolve-postgres
+  template:
+    metadata:
+      labels:
+        app: payresolve-postgres
+    spec:
+      containers:
+      - env:
+        - name: POSTGRES_DB
+          value: payresolve
+        - name: POSTGRES_USER
+          value: payresolve
+        - name: POSTGRES_PASSWORD
+          value: payresolve
+        image: payresolve-postgres:local
+        imagePullPolicy: IfNotPresent
+        name: postgres
+        ports:
+        - containerPort: 5432
+        readinessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - payresolve
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: 500m
+            memory: 768Mi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        volumeMounts:
+        - mountPath: /var/lib/postgresql/data
+          name: postgres-data
+      volumes:
+      - name: postgres-data
+        persistentVolumeClaim:
+          claimName: payresolve-postgres-data
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payresolve-redis
+  namespace: payresolve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payresolve-redis
+  template:
+    metadata:
+      labels:
+        app: payresolve-redis
+    spec:
+      containers:
+      - image: redis:7-alpine
+        imagePullPolicy: IfNotPresent
+        name: redis
+        ports:
+        - containerPort: 6379
+        readinessProbe:
+          exec:
+            command:
+            - redis-cli
+            - ping
+          initialDelaySeconds: 3
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: 250m
+            memory: 256Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        volumeMounts:
+        - mountPath: /data
+          name: redis-data
+      volumes:
+      - name: redis-data
+        persistentVolumeClaim:
+          claimName: payresolve-redis-data
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/name: payresolve-web
+    app.kubernetes.io/version: v1.0.0
+  name: payresolve-web
+  namespace: payresolve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payresolve-web
+  template:
+    metadata:
+      labels:
+        app: payresolve-web
+        version: v1
+    spec:
+      containers:
+      - image: payresolve-web:local
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        name: web
+        ports:
+        - containerPort: 8080
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 3
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: 250m
+            memory: 128Mi
+          requests:
+            cpu: 25m
+            memory: 32Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+        volumeMounts:
+        - mountPath: /tmp
+          name: nginx-tmp
+        - mountPath: /var/cache/nginx
+          name: nginx-cache
+      volumes:
+      - emptyDir: {}
+        name: nginx-tmp
+      - emptyDir: {}
+        name: nginx-cache
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payresolve-worker
+  namespace: payresolve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payresolve-worker
+  template:
+    metadata:
+      labels:
+        app: payresolve-worker
+        version: v1
+    spec:
+      containers:
+      - command:
+        - python
+        - -m
+        - app.worker
+        envFrom:
+        - configMapRef:
+            name: payresolve-config
+        - secretRef:
+            name: payresolve-secrets
+        image: payresolve-api:local
+        imagePullPolicy: IfNotPresent
+        name: worker
+        resources:
+          limits:
+            cpu: 750m
+            memory: 768Mi
+          requests:
+            cpu: 100m
+            memory: 192Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+        volumeMounts:
+        - mountPath: /app/data
+          name: backend-data
+      securityContext:
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+      volumes:
+      - name: backend-data
+        persistentVolumeClaim:
+          claimName: payresolve-backend-data
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: payresolve-api-pdb
+  namespace: payresolve
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: payresolve-api
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: payresolve-api-hpa
+  namespace: payresolve
+spec:
+  maxReplicas: 3
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 1
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: payresolve-api
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    app.kubernetes.io/name: payresolve-migrate
+  name: payresolve-migrate
+  namespace: payresolve
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: payresolve-migrate
+    spec:
+      containers:
+      - command:
+        - python
+        - -m
+        - app.db_init
+        envFrom:
+        - configMapRef:
+            name: payresolve-config
+        - secretRef:
+            name: payresolve-secrets
+        image: payresolve-api:local
+        imagePullPolicy: IfNotPresent
+        name: migrate
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+      restartPolicy: Never
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: payresolve-ingress
+  namespace: payresolve
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: payresolve.local
+    http:
+      paths:
+      - backend:
+          service:
+            name: payresolve-api
+            port:
+              name: http
+        path: /api
+        pathType: Prefix
+      - backend:
+          service:
+            name: payresolve-api
+            port:
+              name: http
+        path: /mcp
+        pathType: Prefix
+      - backend:
+          service:
+            name: payresolve-api
+            port:
+              name: http
+        path: /health
+        pathType: Prefix
+      - backend:
+          service:
+            name: payresolve-web
+            port:
+              name: http
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - payresolve.local
+    secretName: payresolve-tls

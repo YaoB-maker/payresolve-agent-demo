@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-15T22:31:53+08:00",
+  "database": "local_sqlite",
+  "latest_run_id": "rec_205fd6c7a89149",
+  "issue_rows": {
+    "total": 641,
+    "visible": 82,
+    "superseded_hidden": 559,
+    "by_status": {
+      "open": 35,
+      "resolved": 31,
+      "rematched": 16,
+      "superseded": 559
+    }
+  },
+  "open_issue_keys": 35,
+  "duplicate_open_keys": 0,
+  "rerun_behavior": {
+    "collapse_test": "backend/tests/test_api_core.py::test_reconciliation_reruns_reuse_open_issues",
+    "observed_before": {
+      "returned": 638,
+      "open": 594
+    },
+    "observed_after_collapse": {
+      "returned": 79,
+      "open": 35,
+      "second_run_returned": 79,
+      "second_run_open": 35
+    }
+  },
+  "final_verification": {
+    "backend_tests": "107 passed",
+    "browser_tests": "15 passed"
+  }
+}

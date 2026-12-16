@@ -1,0 +1,93 @@
+api-1     | INFO:     Started server process [1]
+web-1     | 2026/12/15 10:31:18 [warn] 1#1: the "user" directive makes sense only if the master process runs with super-user privileges, ignored in /etc/nginx/nginx.conf:2
+api-1     | INFO:     Waiting for application startup.
+api-1     | INFO:     Application startup complete.
+api-1     | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+worker-1  | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+web-1     | nginx: [warn] the "user" directive makes sense only if the master process runs with super-user privileges, ignored in /etc/nginx/nginx.conf:2
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: using the "epoll" event method
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: nginx/1.31.7
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: OS: Linux 6.18.35.2-microsoft-standard-WSL2
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+api-1     | INFO:     127.0.0.1:51430 - "GET /health HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.1:51198 - "POST /api/auth/login HTTP/1.1" 200 OK
+worker-1  | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+api-1     | INFO:     172.24.0.1:51198 - "GET /api/policies HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.7:36292 - "GET /health HTTP/1.1" 200 OK
+api-1     | INFO:     127.0.0.1:51438 - "GET /health HTTP/1.1" 200 OK
+worker-1  | 2026-12-15 10:33:09,399 INFO payresolve.worker {"event": "worker.start", "queue_mode": "database", "durable_backend": "database", "poll_seconds": 2.0}
+worker-1  | 2026-12-15 10:33:09,743 INFO payresolve.worker {"event": "worker.cycle", "ok": true, "at": "2026-12-15T10:33:09.400Z", "webhooks_processed": 0, "jobs": {"completed": 0, "dead_letter": 0, "cancelled": 0, "deferred": 0}, "outbox_published": 0, "release_auto_rollbacks": [], "release_auto_rollback_count": 0, "reconciliation": "already_completed_today"}
+api-1     | INFO:     172.24.0.1:51204 - "GET /health HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.1:51212 - "POST /api/auth/login HTTP/1.1" 200 OK
+worker-1  | 2026-12-15 10:33:11,811 INFO payresolve.worker {"event": "worker.cycle", "ok": true, "at": "2026-12-15T10:33:11.744Z", "webhooks_processed": 0, "jobs": {"completed": 0, "dead_letter": 0, "cancelled": 0, "deferred": 0}, "outbox_published": 0, "release_auto_rollbacks": [], "release_auto_rollback_count": 0, "reconciliation": "already_completed_today"}
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker processes
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 7
+api-1     | INFO:     172.24.0.1:51224 - "POST /api/auth/login HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.1:51232 - "POST /api/auth/login HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.1:51242 - "POST /api/auth/login HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.1:51250 - "GET /api/cases HTTP/1.1" 401 Unauthorized
+worker-1  | 2026-12-15 10:33:13,836 INFO payresolve.worker {"event": "worker.cycle", "ok": true, "at": "2026-12-15T10:33:13.812Z", "webhooks_processed": 0, "jobs": {"completed": 0, "dead_letter": 0, "cancelled": 0, "deferred": 0}, "outbox_published": 0, "release_auto_rollbacks": [], "release_auto_rollback_count": 0, "reconciliation": "already_completed_today"}
+worker-1  | 2026-12-15 10:33:15,895 INFO payresolve.worker {"event": "worker.cycle", "ok": true, "at": "2026-12-15T10:33:15.837Z", "webhooks_processed": 0, "jobs": {"completed": 0, "dead_letter": 0, "cancelled": 0, "deferred": 0}, "outbox_published": 0, "release_auto_rollbacks": [], "release_auto_rollback_count": 0, "reconciliation": "already_completed_today"}
+worker-1  | 2026-12-15 10:33:17,937 INFO payresolve.worker {"event": "worker.cycle", "ok": true, "at": "2026-12-15T10:33:17.896Z", "webhooks_processed": 0, "jobs": {"completed": 0, "dead_letter": 0, "cancelled": 0, "deferred": 0}, "outbox_published": 0, "release_auto_rollbacks": [], "release_auto_rollback_count": 0, "reconciliation": "already_completed_today"}
+api-1     | INFO:     172.24.0.1:51242 - "POST /api/scenarios/saas_duplicate_charge/start HTTP/1.1" 403 Forbidden
+worker-1  | 2026-12-15 10:33:19,976 INFO payresolve.worker {"event": "worker.cycle", "ok": true, "at": "2026-12-15T10:33:19.937Z", "webhooks_processed": 0, "jobs": {"completed": 0, "dead_letter": 0, "cancelled": 0, "deferred": 0}, "outbox_published": 0, "release_auto_rollbacks": [], "release_auto_rollback_count": 0, "reconciliation": "already_completed_today"}
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 8
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 9
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 10
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 11
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 12
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 13
+worker-1  | 2026-12-15 10:33:22,030 INFO payresolve.worker {"event": "worker.cycle", "ok": true, "at": "2026-12-15T10:33:21.974Z", "webhooks_processed": 0, "jobs": {"completed": 0, "dead_letter": 0, "cancelled": 0, "deferred": 0}, "outbox_published": 0, "release_auto_rollbacks": [], "release_auto_rollback_count": 0, "reconciliation": "already_completed_today"}
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 14
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 15
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 16
+api-1     | INFO:     172.24.0.1:51212 - "GET /api/scenarios HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.1:51212 - "POST /api/scenarios/saas_duplicate_charge/start HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.1:51232 - "POST /api/cases/case_e23f42a3ea334d/approve HTTP/1.1" 403 Forbidden
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 17
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 18
+worker-1  | 2026-12-15 10:33:24,076 INFO payresolve.worker {"event": "worker.cycle", "ok": true, "at": "2026-12-15T10:33:24.031Z", "webhooks_processed": 0, "jobs": {"completed": 0, "dead_letter": 0, "cancelled": 0, "deferred": 0}, "outbox_published": 1, "release_auto_rollbacks": [], "release_auto_rollback_count": 0, "reconciliation": "already_completed_today"}
+api-1     | INFO:     172.24.0.1:51224 - "POST /api/cases/case_e23f42a3ea334d/approve HTTP/1.1" 200 OK
+worker-1  | 2026-12-15 10:33:26,138 INFO payresolve.worker {"event": "worker.cycle", "ok": true, "at": "2026-12-15T10:33:26.076Z", "webhooks_processed": 0, "jobs": {"completed": 0, "dead_letter": 0, "cancelled": 0, "deferred": 0}, "outbox_published": 0, "release_auto_rollbacks": [], "release_auto_rollback_count": 0, "reconciliation": "already_completed_today"}
+worker-1  | 2026-12-15 10:33:28,183 INFO payresolve.worker {"event": "worker.cycle", "ok": true, "at": "2026-12-15T10:33:28.139Z", "webhooks_processed": 0, "jobs": {"completed": 0, "dead_letter": 0, "cancelled": 0, "deferred": 0}, "outbox_published": 0, "release_auto_rollbacks": [], "release_auto_rollback_count": 0, "reconciliation": "already_completed_today"}
+api-1     | INFO:     172.24.0.1:51212 - "GET /api/ledger HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.1:51212 - "POST /api/cases/case_e23f42a3ea334d/execute HTTP/1.1" 200 OK
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 19
+api-1     | INFO:     172.24.0.1:51212 - "POST /api/cases/case_e23f42a3ea334d/execute HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.1:51212 - "GET /api/ledger HTTP/1.1" 200 OK
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 20
+api-1     | INFO:     172.24.0.1:51242 - "GET /api/audit?action=rbac.denied HTTP/1.1" 200 OK
+api-1     | INFO:     172.24.0.1:51212 - "POST /api/releases/rollback HTTP/1.1" 404 Not Found
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 21
+web-1     | 2026/12/15 10:31:18 [notice] 1#1: start worker process 22
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:31:23 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 172.24.0.1 - - [15/Dec/2026:10:31:27 +0000] "GET / HTTP/1.1" 200 594 "-" "Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.19045; zh-CN) PowerShell/7.7.0" "-"
+web-1     | 172.24.0.1 - - [15/Dec/2026:10:31:28 +0000] "GET /health HTTP/1.1" 200 306 "-" "Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.19045; zh-CN) PowerShell/7.7.0" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:31:28 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:31:33 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:31:39 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:31:44 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:31:49 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:31:54 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:31:59 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:04 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:09 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+api-1     | INFO:     127.0.0.1:54940 - "GET /health HTTP/1.1" 200 OK
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:15 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:20 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:25 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:30 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:35 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:40 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:45 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:50 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:32:55 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:33:00 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:33:06 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:33:11 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:33:16 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 172.24.0.1 - - [15/Dec/2026:10:33:21 +0000] "GET / HTTP/1.1" 200 594 "-" "Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.19045; zh-CN) PowerShell/7.7.0" "-"
+web-1     | 172.24.0.1 - - [15/Dec/2026:10:33:21 +0000] "GET /health HTTP/1.1" 200 306 "-" "Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.19045; zh-CN) PowerShell/7.7.0" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:33:21 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"
+web-1     | 127.0.0.1 - - [15/Dec/2026:10:33:26 +0000] "GET / HTTP/1.1" 200 594 "-" "Wget" "-"

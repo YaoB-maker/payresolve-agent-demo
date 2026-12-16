@@ -1,0 +1,14 @@
+ Container payresolve-demo-postgres-1 Running 
+ Container payresolve-demo-postgres-1 Waiting 
+ Container payresolve-demo-postgres-1 Healthy 
+ Container payresolve-demo-db-init-run-2763c4802ad1 Creating 
+ Container payresolve-demo-db-init-run-2763c4802ad1 Created 
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+{
+  "ok": true,
+  "migration_mode": "upgraded_to_head",
+  "seeded": false,
+  "seed_result": {},
+  "database": "postgresql+psycopg"
+}

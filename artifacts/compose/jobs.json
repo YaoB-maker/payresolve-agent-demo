@@ -1,0 +1,110 @@
+{
+  "items": [
+    {
+      "id": "job_db7af099a79d44",
+      "kind": "drill.queue_probe",
+      "status": "completed",
+      "attempts": 1,
+      "max_attempts": 3,
+      "run_at": "2026-12-15T09:58:34.205Z",
+      "last_error": null,
+      "payload": {
+        "drill_id": "drill_e506eeb394",
+        "synthetic": true,
+        "index": 5,
+        "safety": "local queue-only probe; no financial side effects"
+      },
+      "created_at": "2026-12-15T09:58:34.208Z",
+      "updated_at": "2026-12-15T09:58:34.230Z"
+    },
+    {
+      "id": "job_2a9fb9ce55fa4a",
+      "kind": "drill.queue_probe",
+      "status": "completed",
+      "attempts": 1,
+      "max_attempts": 3,
+      "run_at": "2026-12-15T09:58:34.205Z",
+      "last_error": null,
+      "payload": {
+        "drill_id": "drill_e506eeb394",
+        "synthetic": true,
+        "index": 4,
+        "safety": "local queue-only probe; no financial side effects"
+      },
+      "created_at": "2026-12-15T09:58:34.208Z",
+      "updated_at": "2026-12-15T09:58:34.230Z"
+    },
+    {
+      "id": "job_aeed92853fbe4a",
+      "kind": "drill.queue_probe",
+      "status": "completed",
+      "attempts": 1,
+      "max_attempts": 3,
+      "run_at": "2026-12-15T09:58:34.205Z",
+      "last_error": null,
+      "payload": {
+        "drill_id": "drill_e506eeb394",
+        "synthetic": true,
+        "index": 3,
+        "safety": "local queue-only probe; no financial side effects"
+      },
+      "created_at": "2026-12-15T09:58:34.208Z",
+      "updated_at": "2026-12-15T09:58:34.230Z"
+    },
+    {
+      "id": "job_608afe7ae0ac49",
+      "kind": "drill.queue_probe",
+      "status": "completed",
+      "attempts": 1,
+      "max_attempts": 3,
+      "run_at": "2026-12-15T09:58:34.205Z",
+      "last_error": null,
+      "payload": {
+        "drill_id": "drill_e506eeb394",
+        "synthetic": true,
+        "index": 2,
+        "safety": "local queue-only probe; no financial side effects"
+      },
+      "created_at": "2026-12-15T09:58:34.208Z",
+      "updated_at": "2026-12-15T09:58:34.230Z"
+    },
+    {
+      "id": "job_a54a7ed5c36343",
+      "kind": "drill.queue_probe",
+      "status": "completed",
+      "attempts": 1,
+      "max_attempts": 3,
+      "run_at": "2026-12-15T09:58:34.205Z",
+      "last_error": null,
+      "payload": {
+        "drill_id": "drill_e506eeb394",
+        "synthetic": true,
+        "index": 1,
+        "safety": "local queue-only probe; no financial side effects"
+      },
+      "created_at": "2026-12-15T09:58:34.208Z",
+      "updated_at": "2026-12-15T09:58:34.230Z"
+    },
+    {
+      "id": "job_3a86ea6fe93f41",
+      "kind": "drill.queue_probe",
+      "status": "completed",
+      "attempts": 1,
+      "max_attempts": 3,
+      "run_at": "2026-12-15T09:58:34.205Z",
+      "last_error": null,
+      "payload": {
+        "drill_id": "drill_e506eeb394",
+        "synthetic": true,
+        "index": 0,
+        "safety": "local queue-only probe; no financial side effects"
+      },
+      "created_at": "2026-12-15T09:58:34.208Z",
+      "updated_at": "2026-12-15T09:58:34.230Z"
+    }
+  ],
+  "counts": {
+    "completed": 6
+  },
+  "queue_mode": "database"
+}

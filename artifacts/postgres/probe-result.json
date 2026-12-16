@@ -1,0 +1,25 @@
+{
+  "database_url_kind": "postgresql+psycopg",
+  "triggers": {
+    "update": "ProgrammingError: (psycopg.errors.RaiseException) immutable table",
+    "delete": "ProgrammingError: (psycopg.errors.RaiseException) immutable table",
+    "row_count": 1,
+    "trigger_count": 2,
+    "guards": [
+      "trg_ledger_entries_no_update",
+      "trg_ledger_entries_no_delete",
+      "trg_audit_events_no_update",
+      "trg_audit_events_no_delete"
+    ]
+  },
+  "concurrency": {
+    "workers": [
+      "{\"result\": \"ok\", \"id\": \"rf_c124c262a3d8ff\", \"replay\": false}",
+      "{\"result\": \"RefundLimitError\", \"detail\": \"\\u9000\\u6b3e\\u91d1\\u989d 6000 \\u8d85\\u8fc7\\u53ef\\u9000\\u989d\\u5ea6 4000\"}"
+    ],
+    "refund_count": 1,
+    "reserved_minor": 6000,
+    "payment_amount_minor": 10000
+  },
+  "passed": true
+}

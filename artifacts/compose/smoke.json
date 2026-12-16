@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "base_url": "http://127.0.0.1:18000",
+  "health": "ok",
+  "case_id": "case_e23f42a3ea334d",
+  "refund_amount_minor": 12000,
+  "refund_currency": "USD",
+  "ledger_balanced": true,
+  "voucher_count": 16,
+  "rbac_denials_audited": 11,
+  "external_payment_verified": false,
+  "cloud_deployment": "not_verified"
+}

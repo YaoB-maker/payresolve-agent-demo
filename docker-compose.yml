@@ -1,0 +1,159 @@
+name: payresolve-demo
+
+services:
+  postgres:
+    image: payresolve-postgres:local
+    build:
+      context: ./deploy/postgres
+    environment:
+      POSTGRES_DB: payresolve
+      POSTGRES_USER: payresolve
+      POSTGRES_PASSWORD: payresolve-local
+    ports:
+      - "15432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payresolve -d payresolve"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "16379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: payresolve
+      MINIO_ROOT_PASSWORD: payresolve-local-secret
+    ports:
+      - "19000:9000"
+      - "19001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  db-init:
+    image: payresolve-demo-api:latest
+    build:
+      context: ./backend
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    command: ["python", "-m", "app.db_init"]
+    environment: &backend-env
+      APP_ENV: local-compose
+      APP_HOST: 0.0.0.0
+      APP_PORT: "8000"
+      DATABASE_URL: postgresql+psycopg://payresolve:payresolve-local@postgres:5432/payresolve
+      REDIS_URL: redis://redis:6379/0
+      QUEUE_MODE: database
+      DEMO_MODEL: script
+      AGNES_BASE_URL: https://api.agnes-ai.cn/v1
+      AGNES_MODEL: agnes-3.0-flash
+      AGNES_API_KEY: ${AGNES_API_KEY:-}
+      SESSION_SECRET: ${SESSION_SECRET:-payresolve-local-session-secret}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-payresolve-local-webhook-secret}
+      PAYMENT_MODE: local_simulator
+      ALLOW_REAL_EXTERNAL_SERVICES: "false"
+      OBJECT_STORE_ENDPOINT: http://minio:9000
+      OBJECT_STORE_ACCESS_KEY: payresolve
+      OBJECT_STORE_SECRET_KEY: payresolve-local-secret
+      OBJECT_STORE_BUCKET: payresolve
+      RAG_EMBEDDING_MODE: hash
+      RAG_VECTOR_BACKEND: auto
+      AGENT_STATE_FILE: /app/data/agent/agent_state.json
+      BACKUP_DIR: /app/data/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    image: payresolve-demo-api:latest
+    build:
+      context: ./backend
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    ports:
+      - "18000:8000"
+    networks:
+      default:
+        aliases:
+          - payresolve-api
+    environment:
+      <<: *backend-env
+    volumes:
+      - backend-data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  worker:
+    image: payresolve-demo-api:latest
+    build:
+      context: ./backend
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *backend-env
+    volumes:
+      - backend-data:/app/data
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "18080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  backend-data:
+  postgres-data:
+  redis-data:
+  minio-data:

@@ -1,0 +1,20 @@
+environment: cloud-unverified
+replicaCount:
+  api: 2
+  worker: 2
+  web: 2
+image:
+  registry: replace-with-cloud-registry.example
+  api: payresolve-api
+  web: payresolve-web
+  tag: v1.0.0
+ingress:
+  host: replace-with-demo.example.com
+  tls: true
+externalServices:
+  database: replace-with-managed-postgresql-url
+  redis: replace-with-managed-redis-url
+  objectStore: replace-with-managed-s3-compatible-endpoint
+secrets:
+  provider: replace-with-cloud-secret-manager
+verified: false

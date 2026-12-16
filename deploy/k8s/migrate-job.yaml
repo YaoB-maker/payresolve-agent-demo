@@ -1,0 +1,30 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: payresolve-migrate
+  namespace: payresolve
+  labels:
+    app.kubernetes.io/name: payresolve-migrate
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: payresolve-migrate
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: payresolve-api:local
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "app.db_init"]
+          envFrom:
+            - configMapRef: { name: payresolve-config }
+            - secretRef: { name: payresolve-secrets }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

@@ -1,0 +1,19 @@
+
+> payresolve-agent-console@1.0.0 dev
+> vite --host 127.0.0.1 --port 5173 --host 127.0.0.1 --port 5173
+
+
+  VITE v6.4.6  ready in 504 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+  ➜  press h + enter to show help
+21:43:36 [vite] (client) hmr update /src/components/case/ContextPanel.tsx
+21:43:36 [vite] (client) hmr update /src/components/case/ContextPanel.tsx
+21:43:40 [vite] (client) hmr update /src/components/case/ContextPanel.tsx
+21:43:47 [vite] (client) hmr update /src/styles.css
+21:45:44 [vite] (client) hmr update /src/components/case/ControlColumn.tsx
+21:45:47 [vite] (client) hmr update /src/pages/CaseWorkspacePage.tsx
+21:45:54 [vite] (client) hmr update /src/styles.css
+21:46:15 [vite] (client) hmr update /src/pages/CaseWorkspacePage.tsx
+21:52:08 [vite] (client) hmr update /src/components/case/ControlColumn.tsx
+22:10:36 [vite] (client) hmr update /src/pages/FinancePage.tsx

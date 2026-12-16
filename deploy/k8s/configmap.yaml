@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payresolve-config
+  namespace: payresolve
+data:
+  APP_ENV: local-k8s
+  APP_HOST: 0.0.0.0
+  APP_PORT: "8000"
+  DEMO_MODEL: script
+  AGNES_BASE_URL: https://api.agnes-ai.cn/v1
+  AGNES_MODEL: agnes-3.0-flash
+  RAG_EMBEDDING_MODE: hash
+  PAYMENT_MODE: local_simulator
+  ALLOW_REAL_EXTERNAL_SERVICES: "false"
+  QUEUE_MODE: database
+  DATABASE_URL: postgresql+psycopg://payresolve:payresolve@payresolve-postgres:5432/payresolve
+  REDIS_URL: redis://payresolve-redis:6379/0
+  OBJECT_STORE_ENDPOINT: http://payresolve-minio:9000
+  OBJECT_STORE_BUCKET: payresolve
+  RAG_VECTOR_BACKEND: auto
+  AGENT_STATE_FILE: /app/data/agent/agent_state.json
+  BACKUP_DIR: /app/data/backups

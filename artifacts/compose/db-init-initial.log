@@ -1,0 +1,9 @@
+db-init-1  | INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+db-init-1  | INFO  [alembic.runtime.migration] Will assume transactional DDL.
+db-init-1  | {
+db-init-1  |   "ok": true,
+db-init-1  |   "migration_mode": "upgraded_to_head",
+db-init-1  |   "seeded": false,
+db-init-1  |   "seed_result": {},
+db-init-1  |   "database": "postgresql+psycopg"
+db-init-1  | }

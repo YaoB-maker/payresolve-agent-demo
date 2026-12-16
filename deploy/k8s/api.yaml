@@ -1,0 +1,164 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payresolve-api
+  namespace: payresolve
+  labels:
+    app.kubernetes.io/name: payresolve-api
+    app.kubernetes.io/version: v1.0.0
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: payresolve-api
+  template:
+    metadata:
+      labels:
+        app: payresolve-api
+        version: v1
+    spec:
+      securityContext:
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: api
+          image: payresolve-api:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef: { name: payresolve-config }
+            - secretRef: { name: payresolve-secrets }
+          volumeMounts:
+            - name: backend-data
+              mountPath: /app/data
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests: { cpu: "100m", memory: "192Mi" }
+            limits: { cpu: "750m", memory: "768Mi" }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: backend-data
+          persistentVolumeClaim:
+            claimName: payresolve-backend-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: payresolve-backend-data
+  namespace: payresolve
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payresolve-api
+  namespace: payresolve
+spec:
+  selector:
+    app: payresolve-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payresolve-worker
+  namespace: payresolve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payresolve-worker
+  template:
+    metadata:
+      labels:
+        app: payresolve-worker
+        version: v1
+    spec:
+      securityContext:
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: worker
+          image: payresolve-api:local
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "app.worker"]
+          envFrom:
+            - configMapRef: { name: payresolve-config }
+            - secretRef: { name: payresolve-secrets }
+          volumeMounts:
+            - name: backend-data
+              mountPath: /app/data
+          resources:
+            requests: { cpu: "100m", memory: "192Mi" }
+            limits: { cpu: "750m", memory: "768Mi" }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: backend-data
+          persistentVolumeClaim:
+            claimName: payresolve-backend-data
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: payresolve-api-pdb
+  namespace: payresolve
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: payresolve-api
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: payresolve-api-hpa
+  namespace: payresolve
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: payresolve-api
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

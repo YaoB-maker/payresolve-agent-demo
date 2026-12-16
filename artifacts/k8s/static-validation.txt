@@ -1,0 +1,9 @@
+checked_at=2026-12-15 18:43:23 +08:00
+command=kubectl kustomize deploy/k8s
+rendered_lines=598
+contains_namespace=True
+contains_api_deployment=True
+contains_web_ingress=True
+contains_fsgroup_10001=True
+kind_client=kind v0.30.0 go1.24.6 windows/amd64
+kubectl_client=v1.36.1

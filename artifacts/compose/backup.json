@@ -1,0 +1,73 @@
+{
+  "ok": true,
+  "backup": {
+    "id": "bak_e237ad6a65ee",
+    "name": "compose-acceptance",
+    "title": "compose-acceptance",
+    "type": "backup",
+    "kind": "database_backup",
+    "status": "completed",
+    "result": "verified",
+    "state": "verified",
+    "summary": "postgresql+psycopg 逻辑快照，31 张表、132 行；SHA-256 cac1c6c0766a…",
+    "description": "postgresql+psycopg 逻辑快照，31 张表、132 行；SHA-256 cac1c6c0766a…",
+    "note": "postgresql+psycopg 逻辑快照，31 张表、132 行；SHA-256 cac1c6c0766a…",
+    "detail": "postgresql+psycopg 逻辑快照，31 张表、132 行；SHA-256 cac1c6c0766a…",
+    "format": "payresolve-logical-backup-v1",
+    "database_backend": "postgresql+psycopg",
+    "schema_revision": "35029df478fb",
+    "table_count": 31,
+    "row_count": 132,
+    "size_bytes": 135746,
+    "checksum": "cac1c6c0766a7e8e5657e99328e3097f58a91048375ffc9bc1e6f9e510720bc2",
+    "ledger": {
+      "balanced": true,
+      "entry_count": 15,
+      "currencies": [
+        "USD"
+      ]
+    },
+    "operator": "usr_release",
+    "created_by": "usr_release",
+    "created_at": "2026-12-15T09:58:31.504Z",
+    "completed_at": "2026-12-15T09:58:31.504Z",
+    "duration_ms": 246,
+    "local_only": true,
+    "cloud_deployed": false
+  },
+  "item": {
+    "id": "bak_e237ad6a65ee",
+    "name": "compose-acceptance",
+    "title": "compose-acceptance",
+    "type": "backup",
+    "kind": "database_backup",
+    "status": "completed",
+    "result": "verified",
+    "state": "verified",
+    "summary": "postgresql+psycopg 逻辑快照，31 张表、132 行；SHA-256 cac1c6c0766a…",
+    "description": "postgresql+psycopg 逻辑快照，31 张表、132 行；SHA-256 cac1c6c0766a…",
+    "note": "postgresql+psycopg 逻辑快照，31 张表、132 行；SHA-256 cac1c6c0766a…",
+    "detail": "postgresql+psycopg 逻辑快照，31 张表、132 行；SHA-256 cac1c6c0766a…",
+    "format": "payresolve-logical-backup-v1",
+    "database_backend": "postgresql+psycopg",
+    "schema_revision": "35029df478fb",
+    "table_count": 31,
+    "row_count": 132,
+    "size_bytes": 135746,
+    "checksum": "cac1c6c0766a7e8e5657e99328e3097f58a91048375ffc9bc1e6f9e510720bc2",
+    "ledger": {
+      "balanced": true,
+      "entry_count": 15,
+      "currencies": [
+        "USD"
+      ]
+    },
+    "operator": "usr_release",
+    "created_by": "usr_release",
+    "created_at": "2026-12-15T09:58:31.504Z",
+    "completed_at": "2026-12-15T09:58:31.504Z",
+    "duration_ms": 246,
+    "local_only": true,
+    "cloud_deployed": false
+  }
+}

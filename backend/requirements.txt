@@ -1,0 +1,14 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+sqlalchemy>=2.0,<3
+alembic>=1.13,<2
+pydantic-settings>=2.4,<3
+python-multipart>=0.0.9,<1
+psycopg[binary]>=3.2,<4
+redis>=5.0,<7
+rq>=2.1,<4
+httpx>=0.27,<1
+openai>=1.50,<4
+langgraph>=1.0,<2
+cryptography>=42,<48
+pytest>=8.0,<10
